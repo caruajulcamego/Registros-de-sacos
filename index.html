@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- PRECARGA SILENCIOSA (sin que el usuario note nada) -->
+
+<link rel="preload" href="sacos.png" as="image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/jpeg" href="coco.jpeg">
+
+<title>Registro De Trabajos</title>
+<!-- Favicon -->
+  
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      media="print"
+      onload="this.media='all'">
+
+
+<style>
+
+    /* SPLASH SCREEN */
+/* SPLASH SCREEN */
+#splash{
+  position: fixed;
+  inset: 0;
+  background: #ffffff; /* blanco = no splash rojo */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Imagen */
+#splash img{
+  width: 120px;
+  height: auto;
+  margin-bottom: 15px;
+}
+
+/* Título */
+#splash h1{
+  font-size: 20px;
+  color: #2e7d32;
+  margin: 5px 0;
+}
+
+/* Texto */
+#splash p{
+  font-size: 14px;
+  color: #555;
+}
+
+   
+
+/* LOADER */
+#loader{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:9998;
+}
+
+.spinner{
+  width:45px;
+  height:45px;
+  border:5px solid #ccc;
+  border-top:5px solid #27ae60;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  to{ transform:rotate(360deg); }
+}
+
+
+ /* ===============================
+   ESTILO GENERAL DE LA PÁGINA
+   =============================== */
+body{
+    margin:0;                         /* Quita márgenes */
+    font-family: 'Cambria', sans-serif; /* Fuente moderna */
+    background: linear-gradient(180deg,#84441D,#C8C9D2); /* Fondo elegante */
+    font-size: 13px;
+
+}
+
+/* ===============================
+   TARJETA PRINCIPAL (APP)
+   =============================== */
+.app{
+    max-width: 900px;                 /* Ancho máximo */
+    margin: 20px auto;                /* Centrado */
+    background: #EB2D4A;              /* Fondo claro */
+    border-radius: 12px;              /* Bordes suaves */
+    box-shadow: 0 10px 30px rgba(0,0,0,.3); /* Sombra */
+    padding: 15px;
+}
+
+/* ===============================
+   TITULOS
+   =============================== */
+.app h2{
+    text-align:center;               /* Centrado */
+    color:#fff;                      /* Texto blanco */
+    background:#16a085;              /* Verde app */
+    padding:10px;
+    border-radius:10px;
+    font-family: 'Agency FB', sans-serif; /* Fuente moderna */
+}
+
+.apps h1{
+    text-align:center;
+    font-size:14px;
+    color:#2c3e50;
+    background:#FFF76B;              /* Verde app */
+    padding:10px;
+    border-radius:10px;
+    font-family: 'Cambria', sans-serif; /* Fuente moderna */
+}
+
+/* ===============================
+   FORMULARIO (GRID 2 COLUMNAS)
+   =============================== */
+.apps{
+    display:grid;                    /* Activa grid */
+    grid-template-columns: repeat(2, 1fr); /* 2 columnas */
+    gap:10px;                        /* Espacio entre campos */
+    margin-top:10px;
+}
+
+/* ===============================
+   SELECTS E INPUTS PEQUEÑOS
+   =============================== */
+.apps select,
+.apps input{
+    padding:6px 8px;        /* ↓ reduce altura */
+    font-size:16px;                  /* Texto normal */
+    height:38px;            /* altura fija */
+    border-radius:8px;               /* Bordes suaves */
+    border:1px solid blue;       /* Borde gris */
+    background:#DAF9A7;              /* Fondo blanco */
+    color: #011D57;
+    font-weight: 900;
+   
+    
+}
+
+/* ===============================
+   FECHA Y PATRÓN (ANCHO COMPLETO)
+   =============================== */
+#fecha,
+#producto{
+    grid-column: span 2;             /* Ocupa 2 columnas */
+}
+
+#fecha{
+    color: #14593E;
+    font-family: 'Agency FB', sans-serif; /* Fuente moderna */
+    font-size: 20px;
+    font-weight: 900;
+
+}
+
+#producto{
+   color:#3533CD ;
+   font-family: 'Agency FB', sans-serif; /* Fuente moderna */
+   font-size: 20px;
+   font-weight: 900;
+}
+
+
+/* ===============================
+   TABLA DE SACOS (DESTACADA)
+   =============================== */
+table{
+    grid-column: span 2;
+    background:#94B9FF;
+    border-radius:10px;
+    padding:10px;
+    padding:2px 4px;        /* ↓ reduce altura */
+    border-radius:16px;               /* Bordes suaves */
+
+    
+    
+
+
+}
+
+
+/* ===============================
+   CAMPOS IMPORTANTES GRANDES
+   =============================== */
+#sacos,
+#precio,
+#pagar{
+    padding:12px;                    /* Más grandes */
+    font-size:13px;                  /* Texto más visible */
+    font-weight:bold;
+    color: #14593E;
+
+
+}
+
+/* ===============================
+   BOTONES EN 2 COLUMNAS
+   =============================== */
+button{
+    padding:10px;
+    font-size:15px;
+    font-weight:bold;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+/* Botones en filas de 2 */
+.btn-registrar,
+.btn-editar{
+    grid-column: span 1;
+}
+
+.btn-eliminar,
+.btn-limpiar{
+    grid-column: span 1;
+}
+
+.btn-imprimir{
+    grid-column: span 2;             /* Botón grande */
+}
+
+/* ===============================
+   COLORES BOTONES
+   =============================== */
+.btn-registrar{ background:#27ae60; color:#fff; }
+.btn-editar{ background:#8e44ad; color:#fff; }
+.btn-eliminar{ background:#c0392b; color:#fff; }
+.btn-limpiar{ background:#f39c12; color:#fff; }
+.btn-imprimir{ background:#34495e; color:#fff; }
+
+/* ===============================
+   EFECTOS BOTONES
+   =============================== */
+button:hover{
+    transform: scale(1.03);
+    opacity:.9;
+}
+
+/* ===============================
+   TABLA REGISTROS
+   =============================== */
+table[border]{
+    margin-top:15px;
+    width:100%;
+    border-collapse:collapse;
+}
+
+/* Encabezado */
+th{
+    background:#011D57;              /* Azul fuerte */
+    color:yellow;
+    padding:8px;
+    font-size:14px;
+    font-family: Cambria;
+}
+
+/* Celdas */
+td{
+    background:#03300E;              /* Gris claro */
+    color:white;
+    padding:6px;
+    text-align:center;
+    font-size:13px;
+}
+
+/* Hover fila */
+tr:hover td{
+    background:red;
+}
+
+.td-sacos{
+    font-size:20px;        /* Texto grande */
+    font-weight:800;      /* Negrita fuerte */
+    color:#0a3d62;         /* Azul elegante */
+}
+
+/* ===============================
+   RESUMEN
+   =============================== */
+.resumen{
+    background:#16a085;
+    color:#fff;
+    padding:10px;
+    margin-top:10px;
+    border-radius:10px;
+    text-align:center;
+    font-size:16px;
+}
+
+/* ===============================
+   RESPONSIVE CELULAR
+   =============================== */
+/* ===============================
+   RESPONSIVE CELULAR TIPO APP
+   =============================== */
+@media(max-width:600px){
+
+    /* 👉 FORMULARIO EN 2 COLUMNAS */
+    .apps{
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas */
+        gap:8px;                                /* Menos espacio */
+    }
+
+    /* 👉 CAMPOS QUE OCUPAN TODA LA FILA */
+    #fecha,
+    #producto,
+    table,
+    .btn-imprimir{
+        grid-column: span 2;                   /* 2 columnas */
+    }
+
+    /* 👉 INPUTS MÁS COMPACTOS */
+    .apps select,
+    .apps input{
+        padding:6px;
+        font-size:13px;
+
+    }
+
+    /* 👉 SACOS / PRECIO / TOTAL MÁS GRANDES */
+    #sacos,
+    #precio,
+    #pagar{
+       
+        padding:10px;
+        font-weight:600;
+        
+    }
+
+    #sacos{
+        max-width: 80px;
+
+    }
+
+    #precio{
+        max-width: 80px;
+        font-size: 20px;
+        color: blue;
+        background: #ABFC56;
+    }
+
+    #pagar{
+        max-width: 80px;
+        font-size: 17px;
+        background: #FFA755;
+        color: #3E106D;
+    }
+
+    /* 👉 BOTONES EN 2 POR FILA */
+    button{
+        font-size:16px;
+        padding:10px;
+    }
+
+    .btn-registrar,
+    .btn-editar,
+    .btn-eliminar,
+    .btn-limpiar{
+        grid-column: span 1;   /* 2 por fila */
+    }
+
+    .btn-registrar{
+       background: #000040;
+       font-family: Cambria;
+       font-size: 18px;
+       color: yellow;
+       font-weight: 900;
+        border:1px solid yellow; /* Borde azul */
+    }
+
+    .btn-limpiar{
+        border:1px solid black; /* Borde azul */
+    }
+
+    .btn-editar{
+       background: #006666;
+       font-family: Calibri ;
+       font-size: 18px;
+       color: white;
+       font-weight: 900; 
+        border:1px solid yellow; /* Borde azul */
+    }
+
+    .btn-eliminar{
+      background: #3A0D12;
+       font-family: Franklin Gothic Demi ;
+       font-size: 18px;
+       color: #FEFEFE;
+       font-weight: 900;
+       cursor:pointer;           /* Manito */
+       border:1px solid white; /* Borde azul */
+
+    }
+    .btn-imprimir{
+       background: #E0E0E0;
+       font-family: Cambria ;
+       font-size: 18px;
+       color:#003366;
+       font-weight: 900;
+       cursor:pointer;           /* Manito */
+       width:220px;              /* 👉 ANCHO del botón */
+       height:42px;              /* 👉 ALTO del botón */
+       border:3px solid red;   /* 1px = grosor | solid = línea | color gris */
+    }
+
+    /* 👉 TABLA COMPACTA */
+    table[border]{
+        font-size:18px;
+       
+    }
+
+    th, td{
+        padding:5px;
+        font-size:13px;
+    }
+/* 👉 <color tamaño en label */
+
+    label{
+    font-size:18px;
+    font-weight:700;
+    color:white;
+    margin-bottom:1px;     /* Espacio debajo del label */
+    display:block;         /* Hace que esté encima del input */
+    font-family: Cambria;
+    background: #800080;
+     
+
+}
+/* 👉 <td class="td-sacos">sacos</td> */
+
+.td-sacos{
+    font-size:14px;
+    font-weight:900;
+    color:white;
+    background:#800080;     /* Verde */
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+}
+/* 👉 <td class="td-precio">precio</td> */
+
+.td-precio{
+    font-size:14px;
+    font-weight:900;
+    color:white;
+    background:#003366;     /* Verde */
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+}
+
+/* 👉 <td class="td-sacos">Total sacos</td> */
+
+.td-total{
+    font-size:14px;
+    font-weight:900;
+    color:white;
+    background:#FF6600;     /* Verde */
+    padding:10px;
+    border-radius:10px;
+    text-align:center;
+}
+
+/* 👉 cambiar color placeholder */
+
+#producto::placeholder{
+    color:blue;
+    font-size:17px;
+    font-family: Cambria;
+    letter-spacing:0.5px;
+}
+
+/* 👉 cambiar color placeholder */
+
+#busqueda::placeholder{
+    color:blue;
+    font-size:17px;
+    font-family: Cambria;
+    letter-spacing:0.5px;
+}
+
+
+    /* 👉 RESUMEN MÁS PEQUEÑO */
+    .resumen{
+        font-size:14px;
+        padding:8px;
+        background: #800080;
+        color: yellow;
+        font-weight: 900;
+    }
+}
+
+
+
+</style>
+</head>
+
+<body>
+<!-- splash -->
+
+<div id="splash">
+  <img src="images.jpg" alt="App">
+  <h1>Registro de Sacos</h1>
+  <p>Cargando aplicación…</p>
+</div>
+
+<!--ANIMACIÓN DE CARGA REAL (cuando se procesa algo) -->
+<div id="loader">
+  <div class="spinner"></div>
+</div>
+
+
+<div class="app">
+<h2>Registro De Llena De Sacos 2026</h2>
+
+<div class="apps">
+<h1>Diseñado Por Ronal Caruajulca </h1>
+<!-- FORMULARIO -->
+<!-- ================= FORMULARIO ================= -->
+
+<!-- SEMANA -->
+
+<select id="semana">
+    <option value="">Seleccione semana</option>
+    <option>Semana 01</option>
+    <option>Semana 02</option>
+    <option>Semana 03</option>
+    <option>Semana 04</option>
+</select>
+
+<!-- DIA -->
+<select id="dia">
+    <option value="">Seleccione Dia</option>
+    <option>Lunes</option>
+    <option>Martes</option>
+    <option>Miercoles</option>
+    <option>Jueves</option>
+    <option>Viernes</option>
+    <option>Sabado</option>
+    <option>Domingo</option>
+</select>
+
+<!-- MES -->
+<select id="mes">
+    <option value="">Seleccione Mes</option>
+    <option>Enero</option>
+    <option>Febrero</option>
+    <option>Marzo</option>
+    <option>Abril</option>
+    <option>Mayo</option>
+    <option>Junio</option>
+    <option>Julio</option>
+    <option>Agosto</option>
+    <option>Septiembre</option>
+    <option>Octubre</option>
+    <option>Noviembre</option>
+    <option>Diciembre</option>
+</select>
+
+<!-- HORARIO -->
+<select id="Horario">
+    <option value="">Seleccione Horario</option>
+    <option>Mañana</option>
+    <option>Tarde</option>
+    <option>Noche</option>
+</select>
+
+<!-- RUMAS -->
+<select id="Rumas">
+    <option value="">Seleccione Rumas</option>
+    <option>Ruma 01</option>
+    <option>Ruma 02</option>
+    <option>Ruma 04</option>
+    <option>Ruma 05</option>
+    <option>Ruma 06</option>
+    <option>Ruma 07</option>
+    <option>Ruma 08</option>
+    <option>Ruma 09</option>
+    <option>Ruma 10</option>
+</select>
+
+<!-- FECHA -->
+<label>Seleccionar Fecha</label>
+<input type="date" id="fecha">
+
+<!-- PATRON -->
+<input type="text" id="producto" placeholder="Patrón">
+
+<!-- ================= TABLA DE SACOS ================= -->
+
+<table>
+    <tr>
+        <td class="td-sacos">Total sacos</td>
+
+        <td>
+            <select id="sacos"></select>
+        </td>
+    </tr>
+
+    <tr>
+        <td class="td-precio">Precio</td>
+        <td>
+            <input type="number" id="precio">
+        </td>
+        <td class="td-total">Total a Pagar</td>
+        <td>
+            <input type="number" id="pagar" readonly>
+        </td>
+    </tr>
+</table>
+
+<!-- ================= BOTONES ================= -->
+
+<button class="btn-registrar" onclick="registrar()">
+    <i class="fas fa-save"></i> Registrar
+</button>
+
+<button class="btn-editar" onclick="editar()">
+    <i class="fas fa-edit"></i> Editar
+</button>
+
+<button class="btn-eliminar" onclick="eliminarSeleccionados()">
+    <i class="fas fa-trash-alt"></i> Eliminar Seleccionados
+</button>
+
+<button class="btn-limpiar" onclick="limpiar()">
+    <i class="fas fa-broom"></i> Limpiar
+</button>
+
+<button class="btn-imprimir" onclick="window.print()">
+    <i class="fas fa-print"></i> Imprimir
+</button>
+
+<hr>
+
+<!-- ================= BUSCADOR ================= -->
+
+<select id="tipoBusqueda" onchange="cargar()">
+
+    <option value="patron">Buscar por patrón</option>
+
+    <option value="fecha">Buscar por fecha</option>
+</select>
+
+<input type="text" id="busqueda" placeholder="Buscar..." onkeyup="cargar()">
+
+<!-- FILTRO SEMANA -->
+
+<select id="filtroSemana" onchange="cargar()">
+    
+    <option value="">Todas las semanas</option>
+    <option>Semana 01</option>
+    <option>Semana 02</option>
+    <option>Semana 03</option>
+    <option>Semana 04</option>
+</select>
+
+
+
+
+<!-- ================= TABLA REGISTROS ================= -->
+
+<table border="1" width="100%">
+<thead>
+<tr>
+    <th>✔</th>
+    <th>Fecha</th>
+    <th>Patrón</th>
+    <th>Ruma</th>
+    <th>Sacos</th>
+    <th>Día</th>
+    <th>Horario</th>
+    <th>Precio</th>
+    <th>Total</th>
+</tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+
+
+
+<!-- ================= RESUMEN ================= -->
+
+<div class="resumen" id="resumen">
+    Total Semana: S/ 0.00 | Registros: 0
+</div>
+
+
+<script>
+/* ================= VARIABLES ================= */
+let db;
+let idEditar = null;
+
+/* ====== ELEMENTOS ====== */
+const semana   = document.getElementById("semana");
+const dia      = document.getElementById("dia");
+const mes      = document.getElementById("mes");
+const horario  = document.getElementById("Horario");
+const ruma     = document.getElementById("Rumas");
+const fecha    = document.getElementById("fecha");
+const patron   = document.getElementById("producto");
+const sacos    = document.getElementById("sacos");
+const precio   = document.getElementById("precio");
+const pagar    = document.getElementById("pagar");
+const tabla    = document.getElementById("tabla");
+const resumen  = document.getElementById("resumen");
+const filtroSemana = document.getElementById("filtroSemana");
+const tipoBusqueda = document.getElementById("tipoBusqueda");
+const busqueda = document.getElementById("busqueda");
+
+/* ================= ALERTAS ================= */
+const error = m => Swal.fire({icon:"error",title:"Error",text:m});
+const ok = m => Swal.fire({icon:"success",title:"OK",text:m,timer:1200,showConfirmButton:false});
+
+/* ================= SACOS ================= */
+for(let i=1;i<=1000;i++){
+    sacos.innerHTML += `<option value="${i}">${i}</option>`;
+}
+
+sacos.addEventListener("input", calcular);
+precio.addEventListener("input", calcular);
+
+
+function calcular(){
+    pagar.value = ((+sacos.value||0) * (+precio.value||0)).toFixed(2);
+}
+
+/* ================= BD ================= */
+window.onload = () => {
+  const req = indexedDB.open("DBSacos",1);
+
+  req.onupgradeneeded = e => {
+    db = e.target.result;
+    db.createObjectStore("sacos",{keyPath:"id",autoIncrement:true});
+  };
+
+  req.onsuccess = e => {
+    db = e.target.result;
+    cargar();
+  };
+};
+
+
+/* ================= REGISTRAR ================= */
+function registrar(){
+    showLoader();
+    setTimeout(()=>{
+        hideLoader();
+  },500);
+    if(!semana.value) return error("Seleccione semana");
+    if(!dia.value) return error("Seleccione día");
+    if(!mes.value) return error("Seleccione mes");
+    if(!horario.value) return error("Seleccione horario");
+    if(!ruma.value) return error("Seleccione ruma");
+    if(!fecha.value) return error("Falta fecha");
+    if(!patron.value) return error("Falta patrón");
+    if(!sacos.value) return error("Seleccione sacos");
+    if(!precio.value || precio.value<=0) return error("Precio inválido");
+
+    const monto = parseFloat(pagar.value);
+    if(monto<=0) return error("Total inválido");
+
+    db.transaction("sacos","readwrite")
+    .objectStore("sacos")
+    .add({
+        semana: semana.value,
+        dia: dia.value,
+        mes: mes.value,
+        horario: horario.value,
+        ruma: ruma.value,
+        fecha: fecha.value,
+        patron: patron.value,
+        sacos: parseInt(sacos.value),
+        precio: parseFloat(precio.value),
+        monto: monto
+    });
+
+    ok("Registrado");
+    limpiar();
+    cargar();
+}
+
+/* ================= CARGAR ================= */
+function cargar(){
+  tabla.innerHTML = "";
+  let total = 0, count = 0;
+  let html = "";
+
+  const fSemana = filtroSemana.value;
+  const tipo = tipoBusqueda.value;
+  const txt = busqueda.value.toLowerCase();
+
+  const tx = db.transaction("sacos","readonly");
+  const store = tx.objectStore("sacos");
+
+  store.openCursor().onsuccess = e =>{
+    const c = e.target.result;
+    if(c){
+      const v = c.value;
+      let mostrar = true;
+
+      if(fSemana && v.semana !== fSemana) mostrar = false;
+
+      if(txt){
+        if(tipo==="patron" && !v.patron.toLowerCase().includes(txt)) mostrar=false;
+        if(tipo==="fecha" && !v.fecha.includes(txt)) mostrar=false;
+      }
+
+      if(mostrar){
+        total += v.monto;
+        count++;
+
+        html += `
+        <tr onclick="seleccionar(${c.key})">
+          <td><input type="checkbox" class="chk" value="${c.key}"></td>
+          <td>${v.fecha}</td>
+          <td>${v.patron}</td>
+          <td>${v.ruma}</td>
+          <td>${v.sacos}</td>
+          <td>${v.dia}</td>
+          <td>${v.horario}</td>
+          <td>S/ ${v.precio.toFixed(2)}</td>
+          <td><b>S/ ${v.monto.toFixed(2)}</b></td>
+        </tr>`;
+      }
+
+      c.continue();
+    }else{
+      tabla.innerHTML = html;
+      resumen.innerText = `Total Semana: S/ ${total.toFixed(2)} | Registros: ${count}`;
+    }
+  };
+}
+
+
+/* ================= SELECCIONAR ================= */
+function seleccionar(id){
+    idEditar = id;
+    db.transaction("sacos","readonly")
+    .objectStore("sacos").get(id).onsuccess = e=>{
+        const d = e.target.result;
+        semana.value = d.semana;
+        dia.value = d.dia;
+        mes.value = d.mes;
+        horario.value = d.horario;
+        ruma.value = d.ruma;
+        fecha.value = d.fecha;
+        patron.value = d.patron;
+        sacos.value = d.sacos;
+        precio.value = d.precio;
+        pagar.value = d.monto;
+    };
+}
+
+/* ================= EDITAR ================= */
+function editar(){
+    showLoader();
+    setTimeout(()=>{
+        hideLoader();
+  },500);
+    if(!idEditar) return error("Seleccione un registro");
+
+    db.transaction("sacos","readwrite")
+    .objectStore("sacos")
+    .put({
+        id:idEditar,
+        semana: semana.value,
+        dia: dia.value,
+        mes: mes.value,
+        horario: horario.value,
+        ruma: ruma.value,
+        fecha: fecha.value,
+        patron: patron.value,
+        sacos: parseInt(sacos.value),
+        precio: parseFloat(precio.value),
+        monto: parseFloat(pagar.value)
+    });
+
+    ok("Actualizado");
+    limpiar();
+    cargar();
+}
+
+/* ================= ELIMINAR ================= */
+function eliminarSeleccionados(){
+     showLoader();
+    setTimeout(()=>{
+        hideLoader();
+  },500);
+    const checks = document.querySelectorAll(".chk:checked");
+    if(!checks.length) return error("Seleccione registros");
+
+    Swal.fire({title:"¿Eliminar?",icon:"warning",showCancelButton:true})
+    .then(r=>{
+        if(r.isConfirmed){
+            const tx = db.transaction("sacos","readwrite");
+            const store = tx.objectStore("sacos");
+            checks.forEach(c=>store.delete(+c.value));
+            ok("Eliminados");
+            limpiar();
+            cargar();
+        }
+    });
+}
+
+/* ================= LIMPIAR ================= */
+function limpiar(){
+    semana.value="";
+    dia.value="";
+    mes.value="";
+    horario.value="";
+    ruma.value="";
+    fecha.value="";
+    patron.value="";
+    sacos.value="";
+    precio.value="";
+    pagar.value="";
+    idEditar=null;
+}
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .then(() => console.log("SW registrado"))
+    .catch(err => console.log("Error SW", err));
+}
+</script>
+
+
+<<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("splash").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  }, 300); // 0.3 segundos (rápido)
+});
+</script>
+
+
+
+<script>
+    function showLoader(){
+  document.getElementById("loader").style.display="flex";
+}
+
+function hideLoader(){
+  document.getElementById("loader").style.display="none";
+}
+
+</script>
+</body>
+</html>
